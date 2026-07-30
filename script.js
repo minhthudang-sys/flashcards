@@ -21,6 +21,7 @@ const saveCardBtn = document.getElementById('save-card-btn');
 const cancelEditBtn = document.getElementById('cancel-edit-btn');
 
 const startReviewBtn = document.getElementById('start-review-btn');
+const reviewUnavailable = document.getElementById('review-unavailable');
 const emptyState = document.getElementById('empty-state');
 const filterEmptyState = document.getElementById('filter-empty-state');
 const cardList = document.getElementById('card-list');
@@ -31,10 +32,13 @@ const countAll = document.getElementById('count-all');
 const countKnown = document.getElementById('count-known');
 const countLearning = document.getElementById('count-learning');
 
+const FILTER_LABELS = { all: 'All', known: 'Known', learning: 'Still learning' };
+
 let activeFilter = 'all';
 
 const exitReviewBtn = document.getElementById('exit-review-btn');
 const reviewProgress = document.getElementById('review-progress');
+const reviewContext = document.getElementById('review-context');
 const reviewCardEl = document.getElementById('review-card');
 const reviewPoseEl = document.getElementById('review-pose');
 const reviewSanskritEl = document.getElementById('review-sanskrit');
@@ -56,6 +60,10 @@ function saveCards() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
 }
 
+function getFilteredCards() {
+  return cards.filter((c) => activeFilter === 'all' || c.status === activeFilter);
+}
+
 function renderDeck() {
   cardList.innerHTML = '';
 
@@ -71,14 +79,19 @@ function renderDeck() {
     btn.setAttribute('aria-pressed', String(isActive));
   });
 
-  const filteredCards = activeFilter === 'all'
-    ? cards
-    : cards.filter((c) => c.status === activeFilter);
+  const filteredCards = getFilteredCards();
 
   emptyState.classList.toggle('hidden', cards.length > 0);
   startReviewBtn.classList.toggle('hidden', cards.length === 0);
+  startReviewBtn.disabled = filteredCards.length === 0;
 
   const showFilterEmpty = cards.length > 0 && filteredCards.length === 0;
+  reviewUnavailable.classList.toggle('hidden', !showFilterEmpty);
+  if (showFilterEmpty) {
+    reviewUnavailable.textContent = activeFilter === 'known'
+      ? 'No known cards to review.'
+      : 'No cards still learning to review.';
+  }
   filterEmptyState.classList.toggle('hidden', !showFilterEmpty);
   if (showFilterEmpty) {
     filterEmptyState.textContent = activeFilter === 'known'
@@ -180,19 +193,11 @@ cardList.addEventListener('click', (e) => {
   }
 });
 
-function shuffle(array) {
-  const result = array.slice();
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
 startReviewBtn.addEventListener('click', () => {
-  reviewQueue = shuffle(cards);
+  reviewQueue = getFilteredCards();
   reviewIndex = 0;
   sessionStats = { known: 0, learning: 0 };
+  reviewContext.textContent = `Reviewing: ${FILTER_LABELS[activeFilter]}`;
   deckView.classList.add('hidden');
   reviewView.classList.remove('hidden');
   reviewSummaryEl.classList.add('hidden');

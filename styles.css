@@ -216,10 +216,30 @@ button.danger:hover {
   background: rgba(255, 138, 164, 0.18);
 }
 
+button:disabled {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-color: var(--border);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+button:disabled:hover {
+  transform: none;
+  opacity: 0.6;
+}
+
 /* Deck toolbar and list */
 
 .deck-toolbar {
   margin-bottom: 1.5rem;
+}
+
+#review-unavailable {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 0.9rem;
 }
 
 .filter-control {
