@@ -14,7 +14,54 @@
 
     <main>
       <section id="deck-view">
-        <h2>Add a card</h2>
+        <div id="deck-content">
+          <p id="deck-feedback" class="hidden" role="status" aria-live="polite" tabindex="-1"></p>
+
+          <div class="deck-toolbar">
+            <button type="button" id="start-review-btn">Start Review</button>
+            <p id="review-unavailable" class="hidden"></p>
+          </div>
+
+          <h2>Your deck</h2>
+
+          <div class="filter-control" role="group" aria-label="Filter cards by status">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
+              All <span class="filter-count" id="count-all"></span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="known" aria-pressed="false">
+              Known <span class="filter-count" id="count-known"></span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="learning" aria-pressed="false">
+              Still learning <span class="filter-count" id="count-learning"></span>
+            </button>
+          </div>
+
+          <p id="filter-empty-state" class="hidden"></p>
+
+          <ul id="card-list"></ul>
+        </div>
+
+        <div id="empty-state" class="hidden">
+          <div class="empty-decoration" aria-hidden="true">
+            <span class="empty-orb"></span>
+            <span class="empty-spark s1"></span>
+            <span class="empty-spark s2"></span>
+            <span class="empty-spark s3"></span>
+          </div>
+          <h2>Your deck is ready for its first card</h2>
+          <p>Create flashcards to practise your yoga teaching cues.</p>
+          <button type="button" id="empty-add-btn">Add your first card</button>
+        </div>
+      </section>
+
+      <section id="create-view" class="hidden" aria-labelledby="create-view-heading">
+        <div class="create-toolbar">
+          <button type="button" id="cancel-create-btn" class="secondary">Cancel</button>
+        </div>
+        <h2 id="create-view-heading">Create a new card</h2>
+        <p class="supporting-text">
+          Add a yoga-cue flashcard: capture the pose, its Sanskrit name, and the teaching cue.
+        </p>
         <form id="card-form">
           <input type="hidden" id="card-id" />
           <div class="field">
@@ -22,58 +69,34 @@
             <textarea
               id="pose-input"
               placeholder="Warrior II"
-              required
+              aria-describedby="pose-error"
             ></textarea>
+            <p class="field-error hidden" id="pose-error" role="alert"></p>
           </div>
           <div class="field">
-            <label for="sanskrit-input">Sanskrit name</label>
+            <label for="sanskrit-input">Sanskrit Name</label>
             <textarea
               id="sanskrit-input"
               placeholder="Virabhadrasana II"
-              required
+              aria-describedby="sanskrit-error"
             ></textarea>
+            <p class="field-error hidden" id="sanskrit-error" role="alert"></p>
           </div>
           <div class="field">
-            <label for="cue-input">Teaching cue</label>
+            <label for="cue-input">Teaching Cue</label>
             <textarea
               id="cue-input"
               placeholder="Press firmly through both feet…"
-              required
+              maxlength="100"
+              aria-describedby="cue-error"
             ></textarea>
+            <p class="field-error hidden" id="cue-error" role="alert"></p>
           </div>
+          <p class="field-hint">Tip: press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Enter</kbd> to save.</p>
           <div class="form-actions">
-            <button type="submit" id="save-card-btn">Add card</button>
-            <button type="button" id="cancel-edit-btn" class="secondary hidden">
-              Cancel
-            </button>
+            <button type="submit" id="save-card-btn">Save card</button>
           </div>
         </form>
-
-        <div class="deck-toolbar">
-          <button type="button" id="start-review-btn">Start Review</button>
-          <p id="review-unavailable" class="hidden"></p>
-        </div>
-
-        <h2>Your deck</h2>
-
-        <div class="filter-control" role="group" aria-label="Filter cards by status">
-          <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
-            All <span class="filter-count" id="count-all"></span>
-          </button>
-          <button type="button" class="filter-btn" data-filter="known" aria-pressed="false">
-            Known <span class="filter-count" id="count-known"></span>
-          </button>
-          <button type="button" class="filter-btn" data-filter="learning" aria-pressed="false">
-            Still learning <span class="filter-count" id="count-learning"></span>
-          </button>
-        </div>
-
-        <p id="empty-state" class="hidden">
-          No cards yet. Add your first yoga cue above.
-        </p>
-        <p id="filter-empty-state" class="hidden"></p>
-
-        <ul id="card-list"></ul>
       </section>
 
       <section id="review-view" class="hidden">
@@ -106,6 +129,10 @@
         </div>
       </section>
     </main>
+
+    <button type="button" id="add-card-fab" class="hidden">
+      <span aria-hidden="true">+</span> Add a card
+    </button>
 
     <script src="script.js"></script>
   </body>
