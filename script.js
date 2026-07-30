@@ -1,0 +1,215 @@
+const STORAGE_KEY = 'yoga-flashcards:cards';
+
+let cards = loadCards();
+let editingId = null;
+
+let reviewQueue = [];
+let reviewIndex = 0;
+let isFlipped = false;
+let sessionStats = { known: 0, learning: 0 };
+
+// Elements
+const deckView = document.getElementById('deck-view');
+const reviewView = document.getElementById('review-view');
+
+const cardForm = document.getElementById('card-form');
+const cardIdInput = document.getElementById('card-id');
+const poseInput = document.getElementById('pose-input');
+const sanskritInput = document.getElementById('sanskrit-input');
+const cueInput = document.getElementById('cue-input');
+const saveCardBtn = document.getElementById('save-card-btn');
+const cancelEditBtn = document.getElementById('cancel-edit-btn');
+
+const startReviewBtn = document.getElementById('start-review-btn');
+const emptyState = document.getElementById('empty-state');
+const cardList = document.getElementById('card-list');
+
+const exitReviewBtn = document.getElementById('exit-review-btn');
+const reviewProgress = document.getElementById('review-progress');
+const reviewCardEl = document.getElementById('review-card');
+const reviewPoseEl = document.getElementById('review-pose');
+const reviewSanskritEl = document.getElementById('review-sanskrit');
+const reviewCueEl = document.getElementById('review-cue');
+const flipBtn = document.getElementById('flip-btn');
+const markActions = document.getElementById('mark-actions');
+const markKnownBtn = document.getElementById('mark-known-btn');
+const markLearningBtn = document.getElementById('mark-learning-btn');
+const reviewSummaryEl = document.getElementById('review-summary');
+const summaryText = document.getElementById('summary-text');
+const backToDeckBtn = document.getElementById('back-to-deck-btn');
+
+function loadCards() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  return raw ? JSON.parse(raw) : [];
+}
+
+function saveCards() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+}
+
+function renderDeck() {
+  cardList.innerHTML = '';
+
+  emptyState.classList.toggle('hidden', cards.length > 0);
+  startReviewBtn.classList.toggle('hidden', cards.length === 0);
+
+  for (const card of cards) {
+    const li = document.createElement('li');
+    li.className = 'card-item';
+    li.dataset.id = card.id;
+    li.innerHTML = `
+      <p class="card-question">${escapeHtml(card.pose)} <em>(${escapeHtml(card.sanskritName)})</em></p>
+      <p class="card-answer">${escapeHtml(card.cue)}</p>
+      <div class="card-item-actions">
+        <button type="button" class="secondary edit-btn">Edit</button>
+        <button type="button" class="danger delete-btn">Delete</button>
+      </div>
+    `;
+    cardList.appendChild(li);
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function resetForm() {
+  editingId = null;
+  cardForm.reset();
+  saveCardBtn.textContent = 'Add card';
+  cancelEditBtn.classList.add('hidden');
+}
+
+cardForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const pose = poseInput.value.trim();
+  const sanskritName = sanskritInput.value.trim();
+  const cue = cueInput.value.trim();
+  if (!pose || !sanskritName || !cue) return;
+
+  if (editingId) {
+    const card = cards.find((c) => c.id === editingId);
+    card.pose = pose;
+    card.sanskritName = sanskritName;
+    card.cue = cue;
+  } else {
+    cards.push({
+      id: crypto.randomUUID(),
+      pose,
+      sanskritName,
+      cue,
+      status: 'new',
+    });
+  }
+
+  saveCards();
+  resetForm();
+  renderDeck();
+});
+
+cancelEditBtn.addEventListener('click', () => {
+  resetForm();
+});
+
+cardList.addEventListener('click', (e) => {
+  const li = e.target.closest('.card-item');
+  if (!li) return;
+  const id = li.dataset.id;
+
+  if (e.target.classList.contains('edit-btn')) {
+    const card = cards.find((c) => c.id === id);
+    editingId = id;
+    cardIdInput.value = id;
+    poseInput.value = card.pose;
+    sanskritInput.value = card.sanskritName;
+    cueInput.value = card.cue;
+    saveCardBtn.textContent = 'Save changes';
+    cancelEditBtn.classList.remove('hidden');
+    poseInput.focus();
+  }
+
+  if (e.target.classList.contains('delete-btn')) {
+    if (confirm('Delete this card? This cannot be undone.')) {
+      cards = cards.filter((c) => c.id !== id);
+      saveCards();
+      if (editingId === id) resetForm();
+      renderDeck();
+    }
+  }
+});
+
+function shuffle(array) {
+  const result = array.slice();
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+startReviewBtn.addEventListener('click', () => {
+  reviewQueue = shuffle(cards);
+  reviewIndex = 0;
+  sessionStats = { known: 0, learning: 0 };
+  deckView.classList.add('hidden');
+  reviewView.classList.remove('hidden');
+  reviewSummaryEl.classList.add('hidden');
+  reviewCardEl.classList.remove('hidden');
+  showReviewCard();
+});
+
+function showReviewCard() {
+  isFlipped = false;
+  const card = reviewQueue[reviewIndex];
+  reviewProgress.textContent = `Card ${reviewIndex + 1} of ${reviewQueue.length}`;
+  reviewPoseEl.textContent = card.pose;
+  reviewSanskritEl.textContent = card.sanskritName;
+  reviewCueEl.textContent = card.cue;
+  reviewCueEl.classList.add('hidden');
+  markActions.classList.add('hidden');
+  flipBtn.classList.remove('hidden');
+}
+
+flipBtn.addEventListener('click', () => {
+  isFlipped = true;
+  reviewCueEl.classList.remove('hidden');
+  markActions.classList.remove('hidden');
+  flipBtn.classList.add('hidden');
+});
+
+function markCard(status) {
+  const card = reviewQueue[reviewIndex];
+  const original = cards.find((c) => c.id === card.id);
+  original.status = status;
+  saveCards();
+  sessionStats[status === 'known' ? 'known' : 'learning']++;
+
+  reviewIndex++;
+  if (reviewIndex < reviewQueue.length) {
+    showReviewCard();
+  } else {
+    showSummary();
+  }
+}
+
+markKnownBtn.addEventListener('click', () => markCard('known'));
+markLearningBtn.addEventListener('click', () => markCard('learning'));
+
+function showSummary() {
+  reviewCardEl.classList.add('hidden');
+  reviewSummaryEl.classList.remove('hidden');
+  summaryText.textContent = `Review complete: ${sessionStats.known} known, ${sessionStats.learning} still learning.`;
+}
+
+function exitToDeck() {
+  reviewView.classList.add('hidden');
+  deckView.classList.remove('hidden');
+  renderDeck();
+}
+
+exitReviewBtn.addEventListener('click', exitToDeck);
+backToDeckBtn.addEventListener('click', exitToDeck);
+
+renderDeck();
