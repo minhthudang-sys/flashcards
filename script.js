@@ -22,7 +22,16 @@ const cancelEditBtn = document.getElementById('cancel-edit-btn');
 
 const startReviewBtn = document.getElementById('start-review-btn');
 const emptyState = document.getElementById('empty-state');
+const filterEmptyState = document.getElementById('filter-empty-state');
 const cardList = document.getElementById('card-list');
+
+const filterControl = document.querySelector('.filter-control');
+const filterButtons = document.querySelectorAll('.filter-btn');
+const countAll = document.getElementById('count-all');
+const countKnown = document.getElementById('count-known');
+const countLearning = document.getElementById('count-learning');
+
+let activeFilter = 'all';
 
 const exitReviewBtn = document.getElementById('exit-review-btn');
 const reviewProgress = document.getElementById('review-progress');
@@ -50,10 +59,34 @@ function saveCards() {
 function renderDeck() {
   cardList.innerHTML = '';
 
+  const knownCount = cards.filter((c) => c.status === 'known').length;
+  const learningCount = cards.filter((c) => c.status === 'learning').length;
+  countAll.textContent = `· ${cards.length}`;
+  countKnown.textContent = `· ${knownCount}`;
+  countLearning.textContent = `· ${learningCount}`;
+
+  filterButtons.forEach((btn) => {
+    const isActive = btn.dataset.filter === activeFilter;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+
+  const filteredCards = activeFilter === 'all'
+    ? cards
+    : cards.filter((c) => c.status === activeFilter);
+
   emptyState.classList.toggle('hidden', cards.length > 0);
   startReviewBtn.classList.toggle('hidden', cards.length === 0);
 
-  for (const card of cards) {
+  const showFilterEmpty = cards.length > 0 && filteredCards.length === 0;
+  filterEmptyState.classList.toggle('hidden', !showFilterEmpty);
+  if (showFilterEmpty) {
+    filterEmptyState.textContent = activeFilter === 'known'
+      ? 'No known cards yet.'
+      : 'No cards still learning.';
+  }
+
+  for (const card of filteredCards) {
     const li = document.createElement('li');
     li.className = 'card-item';
     li.dataset.id = card.id;
@@ -111,6 +144,13 @@ cardForm.addEventListener('submit', (e) => {
 
 cancelEditBtn.addEventListener('click', () => {
   resetForm();
+});
+
+filterControl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  activeFilter = btn.dataset.filter;
+  renderDeck();
 });
 
 cardList.addEventListener('click', (e) => {

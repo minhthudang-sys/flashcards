@@ -146,6 +146,7 @@ h2 {
 }
 
 .field textarea {
+  width: 100%;
   font-family: var(--font-sans);
   font-size: 1rem;
   padding: 0.65rem 0.85rem;
@@ -221,7 +222,42 @@ button.danger:hover {
   margin-bottom: 1.5rem;
 }
 
-#empty-state {
+.filter-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.filter-btn {
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.4rem 0.9rem;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+}
+
+.filter-btn:hover {
+  background: rgba(196, 181, 253, 0.08);
+  transform: none;
+  opacity: 1;
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+  color: var(--accent-text);
+  font-weight: 700;
+  border-color: transparent;
+}
+
+.filter-count {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+}
+
+#empty-state,
+#filter-empty-state {
   color: var(--text-muted);
   font-style: italic;
 }
