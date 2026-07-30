@@ -40,7 +40,7 @@ body {
   font-family: var(--font-sans);
   max-width: 640px;
   margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  padding: 2rem 1.5rem 7rem;
   color: var(--text);
   background: var(--bg);
   line-height: 1.5;
@@ -172,6 +172,55 @@ h2 {
   gap: 0.75rem;
 }
 
+.field-error {
+  margin: 0.4rem 0 0;
+  color: var(--danger-text);
+  font-size: 0.85rem;
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.field-hint kbd {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+/* Create view */
+
+.create-toolbar {
+  margin-bottom: 1rem;
+}
+
+.supporting-text {
+  color: var(--text-muted);
+  margin: 0 0 1.5rem;
+}
+
+/* Deck feedback */
+
+#deck-feedback {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+#deck-feedback:not(.hidden) {
+  animation: reveal 220ms ease-out;
+}
+
+#deck-feedback:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
 /* Pill buttons */
 
 button {
@@ -276,10 +325,104 @@ button:disabled:hover {
   font-size: 0.8em;
 }
 
-#empty-state,
 #filter-empty-state {
   color: var(--text-muted);
   font-style: italic;
+}
+
+/* Empty deck state */
+
+#empty-state {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  box-shadow: 0 40px 100px -30px var(--glow), 0 0 0 1px rgba(196, 181, 253, 0.06);
+}
+
+#empty-state h2 {
+  margin-top: 0;
+}
+
+#empty-state p {
+  color: var(--text-muted);
+  margin: 0 0 1.5rem;
+}
+
+.empty-decoration {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 1.5rem;
+}
+
+.empty-orb {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--accent-b), var(--accent-a) 55%, transparent 75%);
+  box-shadow: 0 20px 60px -10px var(--glow);
+  display: block;
+  animation: pulse-glow 4s ease-in-out infinite;
+}
+
+.empty-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-b);
+  box-shadow: 0 0 8px 2px var(--glow);
+}
+
+.empty-spark.s1 {
+  top: -6px;
+  right: 4px;
+}
+
+.empty-spark.s2 {
+  bottom: 6px;
+  left: -10px;
+  width: 4px;
+  height: 4px;
+}
+
+.empty-spark.s3 {
+  top: 30%;
+  right: -14px;
+  width: 5px;
+  height: 5px;
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+/* Persistent add-card button */
+
+#add-card-fab {
+  position: fixed;
+  left: max(20px, env(safe-area-inset-left, 0px));
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: 0 20px 50px -15px var(--glow), 0 0 0 1px rgba(196, 181, 253, 0.1);
+}
+
+#add-card-fab span {
+  font-size: 1.1rem;
+  line-height: 1;
 }
 
 #card-list {
