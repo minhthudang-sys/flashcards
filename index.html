@@ -51,12 +51,27 @@
 
         <div class="deck-toolbar">
           <button type="button" id="start-review-btn">Start Review</button>
+          <p id="review-unavailable" class="hidden"></p>
         </div>
 
         <h2>Your deck</h2>
+
+        <div class="filter-control" role="group" aria-label="Filter cards by status">
+          <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
+            All <span class="filter-count" id="count-all"></span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="known" aria-pressed="false">
+            Known <span class="filter-count" id="count-known"></span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="learning" aria-pressed="false">
+            Still learning <span class="filter-count" id="count-learning"></span>
+          </button>
+        </div>
+
         <p id="empty-state" class="hidden">
-          No cards yet. Add a card above to begin.
+          No cards yet. Add your first yoga cue above.
         </p>
+        <p id="filter-empty-state" class="hidden"></p>
 
         <ul id="card-list"></ul>
       </section>
@@ -68,6 +83,8 @@
           </button>
           <span id="review-progress"></span>
         </div>
+
+        <p id="review-context" class="kicker"></p>
 
         <div id="review-card">
           <p id="review-pose"></p>
