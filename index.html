@@ -1,71 +1,95 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Yoga Flashcards</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header class="app-header">
-    <h1>Yoga Flashcards</h1>
-  </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yoga Flashcards</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <p class="kicker">Teaching companion</p>
+      <h1>Yoga Flashcards</h1>
+    </header>
 
-  <main>
-    <section id="deck-view">
-      <form id="card-form">
-        <input type="hidden" id="card-id">
-        <div class="field">
-          <label for="pose-input">Pose</label>
-          <textarea id="pose-input" placeholder="Warrior II" required></textarea>
+    <main>
+      <section id="deck-view">
+        <h2>Add a card</h2>
+        <form id="card-form">
+          <input type="hidden" id="card-id" />
+          <div class="field">
+            <label for="pose-input">Pose</label>
+            <textarea
+              id="pose-input"
+              placeholder="Warrior II"
+              required
+            ></textarea>
+          </div>
+          <div class="field">
+            <label for="sanskrit-input">Sanskrit name</label>
+            <textarea
+              id="sanskrit-input"
+              placeholder="Virabhadrasana II"
+              required
+            ></textarea>
+          </div>
+          <div class="field">
+            <label for="cue-input">Teaching cue</label>
+            <textarea
+              id="cue-input"
+              placeholder="Press firmly through both feet…"
+              required
+            ></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="save-card-btn">Add card</button>
+            <button type="button" id="cancel-edit-btn" class="secondary hidden">
+              Cancel
+            </button>
+          </div>
+        </form>
+
+        <div class="deck-toolbar">
+          <button type="button" id="start-review-btn">Start Review</button>
         </div>
-        <div class="field">
-          <label for="sanskrit-input">Sanskrit name</label>
-          <textarea id="sanskrit-input" placeholder="Virabhadrasana II" required></textarea>
+
+        <h2>Your deck</h2>
+        <p id="empty-state" class="hidden">
+          No cards yet. Add a card above to begin.
+        </p>
+
+        <ul id="card-list"></ul>
+      </section>
+
+      <section id="review-view" class="hidden">
+        <div class="review-toolbar">
+          <button type="button" id="exit-review-btn" class="secondary">
+            Exit review
+          </button>
+          <span id="review-progress"></span>
         </div>
-        <div class="field">
-          <label for="cue-input">Teaching cue</label>
-          <textarea id="cue-input" placeholder="Press firmly through both feet…" required></textarea>
+
+        <div id="review-card">
+          <p id="review-pose"></p>
+          <p id="review-sanskrit"></p>
+          <p id="review-cue" class="hidden"></p>
+          <button type="button" id="flip-btn">Flip</button>
+          <div id="mark-actions" class="hidden">
+            <button type="button" id="mark-known-btn">Known</button>
+            <button type="button" id="mark-learning-btn" class="secondary">
+              Still learning
+            </button>
+          </div>
         </div>
-        <div class="form-actions">
-          <button type="submit" id="save-card-btn">Add card</button>
-          <button type="button" id="cancel-edit-btn" class="secondary hidden">Cancel</button>
+
+        <div id="review-summary" class="hidden">
+          <h2>Session complete</h2>
+          <p id="summary-text"></p>
+          <button type="button" id="back-to-deck-btn">Back to deck</button>
         </div>
-      </form>
+      </section>
+    </main>
 
-      <div class="deck-toolbar">
-        <button type="button" id="start-review-btn">Start Review</button>
-      </div>
-
-      <p id="empty-state" class="hidden">No cards yet. Add a card above to begin.</p>
-
-      <ul id="card-list"></ul>
-    </section>
-
-    <section id="review-view" class="hidden">
-      <div class="review-toolbar">
-        <button type="button" id="exit-review-btn" class="secondary">Exit review</button>
-        <span id="review-progress"></span>
-      </div>
-
-      <div id="review-card">
-        <p id="review-pose"></p>
-        <p id="review-sanskrit"></p>
-        <p id="review-cue" class="hidden"></p>
-        <button type="button" id="flip-btn">Flip</button>
-        <div id="mark-actions" class="hidden">
-          <button type="button" id="mark-known-btn">Known</button>
-          <button type="button" id="mark-learning-btn">Still learning</button>
-        </div>
-      </div>
-
-      <div id="review-summary" class="hidden">
-        <p id="summary-text"></p>
-        <button type="button" id="back-to-deck-btn">Back to deck</button>
-      </div>
-    </section>
-  </main>
-
-  <script src="script.js"></script>
-</body>
+    <script src="script.js"></script>
+  </body>
 </html>
