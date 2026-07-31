@@ -47,6 +47,7 @@ const FILTER_LABELS = { all: 'All', known: 'Known', learning: 'Still learning' }
 
 let activeFilter = 'all';
 let deckFeedbackTimeout = null;
+let deckFeedbackExitTimeout = null;
 
 const exitReviewBtn = document.getElementById('exit-review-btn');
 const reviewProgress = document.getElementById('review-progress');
@@ -205,12 +206,17 @@ function closeCreateView() {
 
 function showDeckFeedback(text) {
   clearTimeout(deckFeedbackTimeout);
+  clearTimeout(deckFeedbackExitTimeout);
   deckFeedback.textContent = text;
+  deckFeedback.classList.remove('toast-exit');
   deckFeedback.classList.remove('hidden');
-  deckFeedback.focus();
   deckFeedbackTimeout = setTimeout(() => {
-    deckFeedback.classList.add('hidden');
-  }, 3500);
+    deckFeedback.classList.add('toast-exit');
+    deckFeedbackExitTimeout = setTimeout(() => {
+      deckFeedback.classList.add('hidden');
+      deckFeedback.classList.remove('toast-exit');
+    }, 200);
+  }, 1500);
 }
 
 emptyAddBtn.addEventListener('click', () => openCreateView({ kind: 'empty' }));

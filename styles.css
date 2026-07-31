@@ -207,8 +207,20 @@ h2 {
 /* Deck feedback */
 
 #deck-feedback {
-  margin: 0 0 1rem;
-  color: var(--text-muted);
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  width: fit-content;
+  max-width: calc(100% - 2.5rem);
+  margin: 0 auto;
+  z-index: 20;
+  padding: 0.75rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px -15px var(--glow), 0 0 0 1px rgba(196, 181, 253, 0.08);
+  color: var(--text);
   font-size: 0.9rem;
 }
 
@@ -216,9 +228,19 @@ h2 {
   animation: reveal 220ms ease-out;
 }
 
-#deck-feedback:focus {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
+#deck-feedback.toast-exit {
+  animation: toast-out 200ms ease-in forwards;
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 /* Pill buttons */
